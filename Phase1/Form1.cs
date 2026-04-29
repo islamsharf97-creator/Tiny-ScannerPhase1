@@ -37,6 +37,7 @@ namespace Phase1
             // 3. Extract all matches
             MatchCollection matches = Regex.Matches(inputString, masterPattern);
 
+            List<Token> allTokens = new List<Token>();
             // 4. Classify each token
             foreach (Match m in matches)
             {
@@ -70,11 +71,26 @@ namespace Phase1
                 else if (lex == "}") type = "Right_Brace";
                 else if (lex == ",") type = "Comma";
 
+                allTokens.Add(new Token(lex, type));  
                 dt.Rows.Add(lex, type);
             }
 
             dataGridView1.DataSource = dt;
             textBox2.Text = matches.Count.ToString();
+
+            // ?? Parse ??????????????????????????????
+            try
+            {
+                MiniLParser parser = new MiniLParser(allTokens);
+                parser.ParseProgram();
+                MessageBox.Show("Success: Code is correct!", "Success",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Syntax Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void button2_Click(object sender, EventArgs e)
